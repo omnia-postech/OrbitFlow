@@ -273,12 +273,12 @@ class SolverV1:
         total_tokens = 16 * sum(context_blocks[r] for r in requests)
         compute_per_layer = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens, which="NoPrefetch", mode="linear")
-            / 32.0
+            / L
         )  # seconds per layer when KV is fully GPU‑resident
 
         per_block_time = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens, which="Communication", mode="linear")
-            / (32 * 16)
+            / (L * 16)
         )
         # Safer block_bandwidth handling: use profiled if None or <= 0
         if block_bandwidth is None or block_bandwidth <= 0:
@@ -534,12 +534,12 @@ class SolverV2:
         total_tokens = 16 * sum(context_blocks[r] for r in requests)
         batch_layer  = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens, which="NoPrefetch", mode="linear")
-            / 32.0
+            / L
         )
 
         per_block_time = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens, which="Communication", mode="linear")
-            / (32 * 16)
+            / (L * 16)
         )
         # Respect user‑supplied bandwidth if positive; otherwise use profiled value
         if block_bandwidth is None or block_bandwidth <= 0:
@@ -551,7 +551,7 @@ class SolverV2:
         comp0  = batch_layer
         comp16 = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens + 16, which="NoPrefetch", mode="linear")
-            / 32.0
+            / L
         )
         DELTA = extra_comm_per16 + L * (comp16 - comp0)  # seconds / 16 tokens
         BASE_LAT = L * comp0
@@ -846,10 +846,10 @@ class LatencySolver:
         num_tokens = 16 * sum(context_blocks[r] for r in requests)
         batch_layer = (self.profiled_estimator
                        .estimate_by_profiled_results(num_tokens, which='NoPrefetch', mode='linear')
-                       / 32.0)
+                       / L)
         per_block_time = (self.profiled_estimator
                           .estimate_by_profiled_results(num_tokens, which='Communication', mode='linear')
-                          / (32 * 16))
+                          / (L * 16))
         if block_bandwidth is None or block_bandwidth <= 0:
             block_bandwidth = 1.0 / per_block_time  # blocks / sec
 
@@ -1011,12 +1011,12 @@ class SolverV1_Uniform(SolverV1):
         total_tokens = 16 * sum(context_blocks[r] for r in requests)
         batch_layer  = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens, which="NoPrefetch", mode="linear")
-            / 32.0
+            / L
         )  # seconds per layer when KV is fully GPU‑resident
 
         per_block_time = (
             self.profiled_estimator.estimate_by_profiled_results(total_tokens, which="Communication", mode="linear")
-            / (32 * 16)
+            / (L * 16)
         )
         if block_bandwidth is None or block_bandwidth <= 0:
             block_bandwidth = 1.0 / per_block_time  # blocks / second

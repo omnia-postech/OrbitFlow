@@ -886,6 +886,7 @@ class Scheduler:
                         head_room = max(int(self.block_manager.num_total_gpu_blocks)*0.001, 100, len(decode_candidates)*self.block_manager.num_attention_layers)
                     sol = self.solver.solve(                 
                         request_list,
+                        layer_num=self.block_manager.num_attention_layers,
                         block_bandwidth=block_bandwidth,
                         gpu_block_capacity=gpu_cap - head_room,                        
                     )                    
